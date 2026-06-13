@@ -1,0 +1,78 @@
+<% layout("/layouts/boilerplate") %>
+
+<main class="account-page">
+    <header class="account-header">
+        <span class="profile-avatar"><i class="fa-solid fa-user"></i></span>
+        <div>
+            <h1><%= profileUser.username %></h1>
+            <p><%= profileUser.email %></p>
+        </div>
+        <div class="account-links">
+            <a href="/wishlist" class="btn btn-outline-dark"><i class="fa-regular fa-heart"></i> Wishlist</a>
+            <a href="/my-listings" class="btn btn-dark"><i class="fa-solid fa-house"></i> Host dashboard</a>
+        </div>
+    </header>
+
+    <section class="account-section">
+        <div class="section-heading">
+            <h2>Your trips</h2>
+            <span><%= bookings.length %></span>
+        </div>
+        <% if(!bookings.length) { %>
+            <p class="muted-state">You have no reservations yet.</p>
+        <% } %>
+        <div class="booking-list">
+            <% bookings.forEach(booking => { if(booking.listing) { %>
+                <article class="booking-row">
+                    <img src="<%= booking.listing.images?.[0]?.url || booking.listing.image?.url %>"
+                        alt="<%= booking.listing.title %>">
+                    <div>
+                        <h3><a href="/listings/<%= booking.listing._id %>"><%= booking.listing.title %></a></h3>
+                        <p><%= booking.checkIn.toLocaleDateString("en-IN") %> – <%= booking.checkOut.toLocaleDateString("en-IN") %></p>
+                        <p><%= booking.guests %> guests · <%= booking.nights %> nights · ₹<%= booking.totalPrice.toLocaleString("en-IN") %></p>
+                    </div>
+                    <div class="booking-status">
+                        <span class="status <%= booking.status %>"><%= booking.status %></span>
+                        <% if(booking.status === "confirmed") { %>
+                            <form method="POST"
+                                action="/listings/<%= booking.listing._id %>/bookings/<%= booking._id %>/cancel?_method=PATCH">
+                                <button class="text-button danger" type="submit">Cancel</button>
+                            </form>
+                        <% } %>
+                    </div>
+                </article>
+            <% } }) %>
+        </div>
+    </section>
+
+    <section class="account-section">
+        <div class="section-heading">
+            <h2>Your listings</h2>
+            <span><%= listings.length %></span>
+        </div>
+        <div class="compact-grid">
+            <% listings.slice(0, 4).forEach(listing => { %>
+                <a href="/listings/<%= listing._id %>" class="compact-listing">
+                    <img src="<%= listing.images?.[0]?.url || listing.image?.url %>" alt="<%= listing.title %>">
+                    <div><strong><%= listing.title %></strong><span><%= listing.location %></span></div>
+                </a>
+            <% }) %>
+        </div>
+    </section>
+
+    <section class="account-section">
+        <div class="section-heading">
+            <h2>Your reviews</h2>
+            <span><%= userReviews.length %></span>
+        </div>
+        <div class="profile-reviews">
+            <% userReviews.forEach(item => { %>
+                <article>
+                    <strong><%= item.listing ? item.listing.title : "Removed listing" %></strong>
+                    <span><i class="fa-solid fa-star"></i> <%= item.review.rating %></span>
+                    <p><%= item.review.comment %></p>
+                </article>
+            <% }) %>
+        </div>
+    </section>
+</main>

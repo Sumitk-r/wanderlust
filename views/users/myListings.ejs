@@ -1,0 +1,65 @@
+<% layout("/layouts/boilerplate") %>
+
+<main class="account-page">
+    <header class="page-title dashboard-title">
+        <div>
+            <h1>Host dashboard</h1>
+            <p>Manage your properties and upcoming guests.</p>
+        </div>
+        <a href="/listings/new" class="btn add-btn"><i class="fa-solid fa-plus"></i> Add listing</a>
+    </header>
+
+    <section class="account-section">
+        <div class="section-heading">
+            <h2>My listings</h2>
+            <span><%= listings.length %></span>
+        </div>
+        <div class="dashboard-listings">
+            <% listings.forEach(listing => { %>
+                <article>
+                    <img src="<%= listing.images?.[0]?.url || listing.image?.url %>" alt="<%= listing.title %>">
+                    <div class="dashboard-listing-info">
+                        <h3><a href="/listings/<%= listing._id %>"><%= listing.title %></a></h3>
+                        <p><%= listing.location %> · ₹<%= listing.price.toLocaleString("en-IN") %> night</p>
+                        <p><i class="fa-solid fa-star"></i> <%= listing.reviewCount ? listing.averageRating.toFixed(1) : "No reviews" %></p>
+                    </div>
+                    <div class="row-actions">
+                        <a class="btn btn-outline-dark btn-sm" href="/listings/<%= listing._id %>/edit">Edit</a>
+                        <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE">
+                            <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
+                        </form>
+                    </div>
+                </article>
+            <% }) %>
+        </div>
+    </section>
+
+    <section class="account-section">
+        <div class="section-heading">
+            <h2>Guest reservations</h2>
+            <span><%= reservations.length %></span>
+        </div>
+        <% if(!reservations.length) { %>
+            <p class="muted-state">No one has reserved your listings yet.</p>
+        <% } %>
+        <div class="reservation-table-wrap">
+            <table class="reservation-table">
+                <thead>
+                    <tr><th>Listing</th><th>Guest</th><th>Dates</th><th>Guests</th><th>Total</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    <% reservations.forEach(booking => { %>
+                        <tr>
+                            <td><%= booking.listing ? booking.listing.title : "Removed listing" %></td>
+                            <td><%= booking.guest ? booking.guest.username : "Deleted user" %></td>
+                            <td><%= booking.checkIn.toLocaleDateString("en-IN") %> – <%= booking.checkOut.toLocaleDateString("en-IN") %></td>
+                            <td><%= booking.guests %></td>
+                            <td>₹<%= booking.totalPrice.toLocaleString("en-IN") %></td>
+                            <td><span class="status <%= booking.status %>"><%= booking.status %></span></td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>

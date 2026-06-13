@@ -1,0 +1,64 @@
+<% layout("/layouts/boilerplate") %>
+
+<main class="form-page">
+    <header>
+        <h1>Edit listing</h1>
+        <p>Keep your property details and gallery up to date.</p>
+    </header>
+    <form method="POST" action="/listings/<%= listing._id %>?_method=PUT" novalidate
+        class="listing-form needs-validation" enctype="multipart/form-data">
+        <label class="field-full">
+            <span>Title</span>
+            <input name="listing[title]" type="text" value="<%= listing.title %>" class="form-control" required>
+        </label>
+        <label class="field-full">
+            <span>Description</span>
+            <textarea name="listing[description]" rows="5" class="form-control"
+                required><%= listing.description %></textarea>
+        </label>
+        <div class="field-full">
+            <span class="field-label">Current gallery</span>
+            <div class="edit-gallery">
+                <% galleryImages.forEach(image => { %>
+                    <img src="<%= image.url %>" alt="<%= listing.title %>">
+                <% }) %>
+            </div>
+        </div>
+        <label class="field-full">
+            <span>Add more photos</span>
+            <input name="listing[images]" type="file" class="form-control" accept="image/png,image/jpeg" multiple>
+            <small>New images are added to the existing gallery, up to 8 total.</small>
+        </label>
+        <label>
+            <span>Price per night</span>
+            <input name="listing[price]" type="number" min="0" value="<%= listing.price %>" class="form-control" required>
+        </label>
+        <label>
+            <span>Maximum guests</span>
+            <input name="listing[maxGuests]" type="number" min="1" max="20" value="<%= listing.maxGuests %>"
+                class="form-control" required>
+        </label>
+        <label>
+            <span>Category</span>
+            <select name="listing[category]" class="form-select" required>
+                <% categories.forEach(category => { %>
+                    <option value="<%= category %>" <%= listing.category === category ? "selected" : "" %>>
+                        <%= category %>
+                    </option>
+                <% }) %>
+            </select>
+        </label>
+        <label>
+            <span>Country</span>
+            <input name="listing[country]" type="text" value="<%= listing.country %>" class="form-control" required>
+        </label>
+        <label class="field-full">
+            <span>Location</span>
+            <input name="listing[location]" type="text" value="<%= listing.location %>" class="form-control" required>
+        </label>
+        <div class="field-full form-actions">
+            <a href="/listings/<%= listing._id %>" class="btn btn-outline-secondary">Cancel</a>
+            <button class="btn edit-btn" type="submit">Save changes</button>
+        </div>
+    </form>
+</main>

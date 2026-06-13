@@ -1,0 +1,53 @@
+<% layout("/layouts/boilerplate") %>
+
+<main class="form-page">
+    <header>
+        <h1>Create a new listing</h1>
+        <p>Share the details guests need to choose your place.</p>
+    </header>
+    <form method="POST" action="/listings" novalidate class="listing-form needs-validation"
+        enctype="multipart/form-data">
+        <label class="field-full">
+            <span>Title</span>
+            <input name="listing[title]" type="text" placeholder="Cozy apartment near the river" class="form-control" required>
+        </label>
+        <label class="field-full">
+            <span>Description</span>
+            <textarea name="listing[description]" rows="5" placeholder="Describe the space and what makes it special"
+                class="form-control" required></textarea>
+        </label>
+        <label class="field-full">
+            <span>Photos</span>
+            <input name="listing[images]" type="file" class="form-control" accept="image/png,image/jpeg" multiple>
+            <small>Upload up to 8 JPG or PNG images.</small>
+        </label>
+        <label>
+            <span>Price per night</span>
+            <input name="listing[price]" type="number" min="0" placeholder="1500" class="form-control" required>
+        </label>
+        <label>
+            <span>Maximum guests</span>
+            <input name="listing[maxGuests]" type="number" min="1" max="20" value="4" class="form-control" required>
+        </label>
+        <label>
+            <span>Category</span>
+            <select name="listing[category]" class="form-select" required>
+                <% categories.forEach(category => { %>
+                    <option value="<%= category %>"><%= category %></option>
+                <% }) %>
+            </select>
+        </label>
+        <label>
+            <span>Country</span>
+            <input name="listing[country]" type="text" placeholder="India" class="form-control" required>
+        </label>
+        <label class="field-full">
+            <span>Location</span>
+            <input name="listing[location]" type="text" placeholder="Patna, Bihar" class="form-control" required>
+        </label>
+        <div class="field-full form-actions">
+            <a href="/listings" class="btn btn-outline-secondary">Cancel</a>
+            <button class="btn add-btn" type="submit">Create listing</button>
+        </div>
+    </form>
+</main>

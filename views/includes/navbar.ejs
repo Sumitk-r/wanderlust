@@ -1,0 +1,32 @@
+<nav class="navbar navbar-expand-xl border-bottom sticky-top">
+    <div class="container-fluid app-nav">
+        <a class="navbar-brand" href="/listings" aria-label="Wanderlust home">
+            <i class="fa-regular fa-compass"></i>
+            <span>Wanderlust</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+            aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <form class="nav-search" role="search" method="GET" action="/listings">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" name="q" value="<%= searchQuery %>"
+                    placeholder="Search title, location or country" aria-label="Search listings">
+                <button type="submit">Search</button>
+            </form>
+            <div class="navbar-nav ms-auto align-items-lg-center">
+                <a class="nav-link" href="/listings/new"><i class="fa-solid fa-plus"></i> List your home</a>
+                <% if(!currUser) { %>
+                    <a class="nav-link" href="/signup">Sign up</a>
+                    <a class="nav-link nav-login" href="/login">Log in</a>
+                <% } else { %>
+                    <a class="nav-link" href="/wishlist"><i class="fa-regular fa-heart"></i> Wishlist</a>
+                    <a class="nav-link" href="/my-listings"><i class="fa-solid fa-house"></i> Hosting</a>
+                    <a class="nav-link" href="/profile"><i class="fa-regular fa-user"></i> Profile</a>
+                    <a class="nav-link" href="/logout">Log out</a>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</nav>

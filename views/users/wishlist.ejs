@@ -1,0 +1,44 @@
+<% layout("/layouts/boilerplate") %>
+
+<main class="account-page">
+    <header class="page-title">
+        <div>
+            <h1>Wishlist</h1>
+            <p>Your saved stays in one place.</p>
+        </div>
+    </header>
+
+    <% if(!listings.length) { %>
+        <section class="empty-state">
+            <i class="fa-regular fa-heart"></i>
+            <h2>No saved stays yet</h2>
+            <p>Tap the heart on a listing to save it here.</p>
+            <a href="/listings" class="btn btn-dark">Explore stays</a>
+        </section>
+    <% } %>
+
+    <section class="listing-grid">
+        <% listings.forEach(listing => { %>
+            <article class="listing-tile">
+                <div class="listing-image-wrap">
+                    <a href="/listings/<%= listing._id %>">
+                        <img src="<%= listing.images?.[0]?.url || listing.image?.url %>" alt="<%= listing.title %>">
+                    </a>
+                    <form method="POST" action="/listings/<%= listing._id %>/wishlist" class="wishlist-form">
+                        <button class="wishlist-button saved" type="submit" title="Remove from wishlist">
+                            <i class="fa-solid fa-heart"></i>
+                        </button>
+                    </form>
+                </div>
+                <a href="/listings/<%= listing._id %>" class="listing-link listing-details">
+                    <div class="listing-title-row">
+                        <h3><%= listing.title %></h3>
+                        <span><i class="fa-solid fa-star"></i> <%= listing.reviewCount ? listing.averageRating.toFixed(1) : "New" %></span>
+                    </div>
+                    <p><%= listing.location %>, <%= listing.country %></p>
+                    <p class="listing-price"><strong>₹<%= listing.price.toLocaleString("en-IN") %></strong> night</p>
+                </a>
+            </article>
+        <% }) %>
+    </section>
+</main>

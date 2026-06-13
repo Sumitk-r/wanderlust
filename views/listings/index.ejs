@@ -1,0 +1,123 @@
+<% layout("/layouts/boilerplate") %>
+<%
+    const categoryIcons = {
+        "Trending": "fa-solid fa-fire",
+        "Rooms": "fa-solid fa-bed",
+        "Iconic cities": "fa-solid fa-city",
+        "Mountains": "fa-solid fa-mountain",
+        "Castles": "fa-brands fa-fort-awesome",
+        "Amazing pools": "fa-solid fa-person-swimming",
+        "Camping": "fa-solid fa-campground",
+        "Farms": "fa-solid fa-tractor",
+        "Arctic": "fa-regular fa-snowflake",
+        "Boats": "fa-solid fa-sailboat"
+    };
+%>
+
+<section class="listing-controls">
+    <nav class="category-strip" aria-label="Listing categories">
+        <% for(const category of categories) { %>
+            <a href="<%= filterUrl({ category: filters.category === category ? "" : category }) %>"
+                class="category-link <%= filters.category === category ? "active" : "" %>">
+                <i class="<%= categoryIcons[category] %>"></i>
+                <span><%= category %></span>
+            </a>
+        <% } %>
+    </nav>
+
+    <form class="filter-bar" method="GET" action="/listings">
+        <% if(searchQuery) { %><input type="hidden" name="q" value="<%= searchQuery %>"><% } %>
+        <% if(filters.category) { %><input type="hidden" name="category" value="<%= filters.category %>"><% } %>
+        <label>
+            <span>Min price</span>
+            <input class="form-control" type="number" name="minPrice" min="0" value="<%= filters.minPrice %>"
+                placeholder="₹0">
+        </label>
+        <label>
+            <span>Max price</span>
+            <input class="form-control" type="number" name="maxPrice" min="0" value="<%= filters.maxPrice %>"
+                placeholder="Any">
+        </label>
+        <label>
+            <span>Sort</span>
+            <select class="form-select" name="sort">
+                <option value="newest" <%= filters.sort === "newest" ? "selected" : "" %>>Newest</option>
+                <option value="priceAsc" <%= filters.sort === "priceAsc" ? "selected" : "" %>>Price: low to high</option>
+                <option value="priceDesc" <%= filters.sort === "priceDesc" ? "selected" : "" %>>Price: high to low</option>
+                <option value="rating" <%= filters.sort === "rating" ? "selected" : "" %>>Top rated</option>
+            </select>
+        </label>
+        <button class="btn btn-dark" type="submit"><i class="fa-solid fa-sliders"></i> Apply</button>
+        <% if(searchQuery || filters.category || filters.minPrice || filters.maxPrice || filters.sort !== "newest") { %>
+            <a class="btn btn-outline-secondary" href="/listings">Clear</a>
+        <% } %>
+    </form>
+</section>
+
+<% if(searchQuery || filters.category) { %>
+    <div class="results-heading">
+        <div>
+            <h2><%= searchQuery ? `Results for "${searchQuery}"` : filters.category %></h2>
+            <p><%= allListing.length %> <%= allListing.length === 1 ? "stay" : "stays" %> found</p>
+        </div>
+    </div>
+<% } %>
+
+<% if(mapListings.length) { %>
+    <section class="index-map-section">
+        <div>
+            <h2>Explore the map</h2>
+            <p>See available stays by location.</p>
+        </div>
+        <div id="index-map"></div>
+    </section>
+<% } %>
+
+<% if(allListing.length === 0) { %>
+    <section class="empty-state">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <h2>No listings found</h2>
+        <p>Try another location, category, or price range.</p>
+        <a href="/listings" class="btn btn-dark">View all stays</a>
+    </section>
+<% } %>
+
+<section class="listing-grid">
+    <% for(const listing of allListing) { const images = listingImages(listing); %>
+        <article class="listing-tile">
+            <div class="listing-image-wrap">
+                <a href="/listings/<%= listing._id %>" class="listing-link" aria-label="View <%= listing.title %>">
+                    <img src="<%= images[0]?.url %>" alt="<%= listing.title %>">
+                </a>
+                <% if(currUser) { %>
+                    <form method="POST" action="/listings/<%= listing._id %>/wishlist" class="wishlist-form">
+                        <button class="wishlist-button <%= wishlistIds.has(String(listing._id)) ? "saved" : "" %>"
+                            type="submit" title="<%= wishlistIds.has(String(listing._id)) ? "Remove from wishlist" : "Save listing" %>">
+                            <i class="<%= wishlistIds.has(String(listing._id)) ? "fa-solid" : "fa-regular" %> fa-heart"></i>
+                        </button>
+                    </form>
+                <% } else { %>
+                    <a class="wishlist-button" href="/login" title="Log in to save">
+                        <i class="fa-regular fa-heart"></i>
+                    </a>
+                <% } %>
+                <span class="category-badge"><%= listing.category || "Trending" %></span>
+            </div>
+            <a href="/listings/<%= listing._id %>" class="listing-link listing-details">
+                <div class="listing-title-row">
+                    <h3><%= listing.title %></h3>
+                    <span><i class="fa-solid fa-star"></i> <%= listing.reviewCount ? listing.averageRating.toFixed(1) : "New" %></span>
+                </div>
+                <p><%= listing.location %>, <%= listing.country %></p>
+                <p class="listing-price"><strong>₹<%= listing.price.toLocaleString("en-IN") %></strong> night</p>
+            </a>
+        </article>
+    <% } %>
+</section>
+
+<% if(mapListings.length) { %>
+    <script>
+        const indexListings = <%- JSON.stringify(mapListings).replace(/</g, "\\u003c") %>;
+    </script>
+    <script src="/js/indexMap.js"></script>
+<% } %>
